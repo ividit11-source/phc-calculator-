@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>Time Calculator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Reset and base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary: #6a11cb;
+            --secondary: #2575fc;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --dark: #2c3e50;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --border: #e0e0e0;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 15px 35px rgba(0, 0, 0, 0.15);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        /* Header Styles */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+            padding: 0 10px;
+        }
+
+        header h1 {
+            font-size: clamp(2rem, 5vw, 2.8rem);
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        header .subtitle {
+            font-size: clamp(1rem, 3vw, 1.2rem);
+            opacity: 0.95;
+            font-weight: 300;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Calculator Card */
+        .calculator-card {
+            background-color: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: clamp(20px, 4vw, 40px);
+            margin-bottom: 30px;
+            transition: var(--transition);
+        }
+
+        .calculator-card:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* Time Inputs Layout */
+        .time-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: clamp(25px, 4vw, 40px);
+            margin-bottom: 40px;
+        }
+
+        .time-section h2 {
+            font-size: clamp(1.3rem, 3vw, 1.6rem);
+            margin-bottom: 20px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .time-input-group {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            align-items: end;
+        }
+
+        @media (max-width: 640px) {
+            .time-input-group {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 380px) {
+            .time-input-group {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .time-field, .ampm-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .time-field label, .ampm-field label {
+            font-size: clamp(0.85rem, 2vw, 0.9rem);
+            margin-bottom: 8px;
+            color: var(--gray);
+            font-weight: 500;
+            display: block;
+        }
+
+        .time-field input {
+            width: 100%;
+            padding: clamp(12px, 3vw, 14px) 10px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: clamp(1rem, 2.5vw, 1.1rem);
+            text-align: center;
+            transition: var(--transition);
+            font-family: 'Poppins', sans-serif;
+            background: white;
+            -webkit-appearance: none;
+            -moz-appearance: textfield;
+        }
+
+        .time-field input:focus {
+            border-color: var(--secondary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(37, 117, 252, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .time-field input::-webkit-inner-spin-button,
+        .time-field input::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .ampm-field select {
+            padding: clamp(12px, 3vw, 14px) 10px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: clamp(1rem, 2.5vw, 1.1rem);
+            background-color: white;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: 'Poppins', sans-serif;
+            width: 100%;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 16px;
+            padding-right: 35px;
+        }
+
+        .ampm-field select:focus {
+            border-color: var(--secondary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(37, 117, 252, 0.2);
+        }
+
+        /* Next Day Checkbox */
+        .next-day-container {
+            margin-top: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px;
+            background-color: var(--light);
+            border-radius: var(--radius-sm);
+            border-left: 4px solid #9b59b6;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .next-day-container:hover {
+            background-color: #f0f0f0;
+            transform: translateX(5px);
+        }
+
+        .next-day-container input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+            accent-color: #9b59b6;
+            flex-shrink: 0;
+        }
+
+        .next-day-container label {
+            font-size: clamp(0.95rem, 2vw, 1rem);
+            color: var(--dark);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            flex-wrap: wrap;
+        }
+
+        /* Buttons */
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: clamp(15px, 3vw, 20px);
+            margin-bottom: 40px;
+        }
+
+        .btn {
+            padding: clamp(16px, 3vw, 18px);
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(8px, 2vw, 12px);
+            font-family: 'Poppins', sans-serif;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.5);
+            opacity: 0;
+            border-radius: 100%;
+            transform: scale(1, 1) translate(-50%);
+            transform-origin: 50% 50%;
+        }
+
+        .btn:focus:not(:active)::after {
+            animation: ripple 1s ease-out;
+        }
+
+        @keyframes ripple {
+            0% {
+                transform: scale(0, 0);
+                opacity: 0.5;
+            }
+            100% {
+                transform: scale(20, 20);
+                opacity: 0;
+            }
+        }
+
+        .btn.calculate {
+            background: linear-gradient(to right, var(--success), #1abc9c);
+            color: white;
+        }
+
+        .btn.calculate:hover, .btn.calculate:active {
+            background: linear-gradient(to right, #27ae60, #16a085);
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(46, 204, 113, 0.4);
+        }
+
+        .btn.reset {
+            background: linear-gradient(to right, var(--danger), #e67e22);
+            color: white;
+        }
+
+        .btn.reset:hover, .btn.reset:active {
+            background: linear-gradient(to right, #c0392b, #d35400);
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(231, 76, 60, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        /* Result Container */
+        .result-container h3 {
+            font-size: clamp(1.3rem, 3vw, 1.6rem);
+            margin-bottom: 20px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .result {
+            background-color: var(--light);
+            border-radius: var(--radius-sm);
+            padding: clamp(20px, 4vw, 30px);
+            min-height: clamp(160px, 30vw, 180px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed #dee2e6;
+            margin-bottom: 20px;
+            transition: var(--transition);
+        }
+
+        .result-placeholder {
+            text-align: center;
+            color: var(--gray);
+            width: 100%;
+        }
+
+        .result-placeholder p {
+            margin-bottom: 15px;
+            font-size: clamp(1rem, 2.5vw, 1.1rem);
+        }
+
+        .example {
+            background-color: white;
+            padding: clamp(12px, 3vw, 15px);
+            border-radius: var(--radius-sm);
+            border-left: 4px solid var(--secondary);
+            font-size: clamp(0.85rem, 2vw, 0.95rem);
+            margin-top: 15px;
+        }
+
+        .example p {
+            margin-bottom: 8px;
+        }
+
+        /* Result Display */
+        .result-display {
+            text-align: center;
+            width: 100%;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-display h4 {
+            font-size: clamp(1.4rem, 3vw, 1.8rem);
+            color: var(--dark);
+            margin-bottom: 15px;
+        }
+
+        .time-breakdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: clamp(15px, 3vw, 30px);
+            margin-top: 20px;
+        }
+
+        .time-unit {
+            background: white;
+            padding: clamp(15px, 3vw, 20px) clamp(10px, 2vw, 15px);
+            border-radius: var(--radius-sm);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: var(--transition);
+        }
+
+        .time-unit:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .time-value {
+            font-size: clamp(2rem, 5vw, 2.8rem);
+            font-weight: 700;
+            color: var(--secondary);
+            line-height: 1;
+            margin-bottom: 5px;
+        }
+
+        .time-label {
+            font-size: clamp(0.85rem, 2vw, 1rem);
+            color: var(--gray);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Error Message */
+        .error-message {
+            padding: clamp(12px, 3vw, 15px);
+            background-color: #ffeaea;
+            border-radius: var(--radius-sm);
+            color: var(--danger);
+            font-weight: 500;
+            text-align: center;
+            border-left: 4px solid var(--danger);
+            display: none;
+            animation: slideIn 0.3s ease-out;
+            margin-top: 10px;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            color: white;
+            opacity: 0.9;
+            padding: 20px 10px;
+            font-size: clamp(0.85rem, 2vw, 0.95rem);
+        }
+
+        /* Mobile-specific optimizations */
+        @media (max-width: 480px) {
+            body {
+                padding: 12px;
+            }
+            
+            .container {
+                padding: 0 12px;
+            }
+            
+            .calculator-card {
+                padding: 20px 18px;
+            }
+            
+            .time-section h2 {
+                font-size: 1.3rem;
+            }
+            
+            .btn {
+                padding: 16px 12px;
+                font-size: 1.1rem;
+            }
+            
+            .result {
+                padding: 20px 15px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .time-inputs {
+                gap: 20px;
+            }
+            
+            .buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Landscape orientation adjustments */
+        @media (max-height: 600px) and (orientation: landscape) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+            
+            .calculator-card {
+                padding: 20px;
+            }
+            
+            .time-inputs {
+                grid-template-columns: 1fr 1fr;
+                gap: 20px;
+                margin-bottom: 20px;
+            }
+            
+            .buttons {
+                margin-bottom: 20px;
+            }
+            
+            .result {
+                min-height: 120px;
+            }
+        }
+
+        /* Dark mode support */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --dark: #f8f9fa;
+                --light: #2c3e50;
+                --gray: #adb5bd;
+                --border: #495057;
+            }
+            
+            .calculator-card {
+                background-color: #343a40;
+                color: #f8f9fa;
+            }
+            
+            .time-field input, .ampm-field select {
+                background-color: #495057;
+                color: #f8f9fa;
+                border-color: #6c757d;
+            }
+            
+            .time-unit {
+                background-color: #495057;
+            }
+            
+            .example {
+                background-color: #495057;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+            }
+            
+            .calculator-card {
+                box-shadow: none !important;
+                border: 1px solid #ddd;
+            }
+            
+            .btn {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-clock"></i> Time Calculator</h1>
+            <p class="subtitle">Calculate time differences between start and end times. Works across days.</p>
+        </header>
+
+        <main>
+            <div class="calculator-card">
+                <div class="time-inputs">
+                    <!-- Start Time Section -->
+                    <div class="time-section">
+                        <h2><i class="fas fa-play-circle"></i> Start Time</h2>
+                        <div class="time-input-group">
+                            <div class="time-field">
+                                <label for="start-hours">Hours (HH)</label>
+                                <input type="number" id="start-hours" min="1" max="12" value="9" placeholder="HH" aria-label="Start hours">
+                            </div>
+                            <div class="time-field">
+                                <label for="start-minutes">Minutes (MM)</label>
+                                <input type="number" id="start-minutes" min="0" max="59" value="20" placeholder="MM" aria-label="Start minutes">
+                            </div>
+                            <div class="time-field">
+                                <label for="start-seconds">Seconds (SS)</label>
+                                <input type="number" id="start-seconds" min="0" max="59" value="15" placeholder="SS" aria-label="Start seconds">
+                            </div>
+                            <div class="ampm-field">
+                                <label for="start-ampm">AM/PM</label>
+                                <select id="start-ampm" aria-label="Start time AM/PM">
+                                    <option value="AM" selected>AM</option>
+                                    <option value="PM">PM</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- End Time Section -->
+                    <div class="time-section">
+                        <h2><i class="fas fa-stop-circle"></i> End Time</h2>
+                        <div class="time-input-group">
+                            <div class="time-field">
+                                <label for="end-hours">Hours (HH)</label>
+                                <input type="number" id="end-hours" min="1" max="12" value="5" placeholder="HH" aria-label="End hours">
+                            </div>
+                            <div class="time-field">
+                                <label for="end-minutes">Minutes (MM)</label>
+                                <input type="number" id="end-minutes" min="0" max="59" value="10" placeholder="MM" aria-label="End minutes">
+                            </div>
+                            <div class="time-field">
+                                <label for="end-seconds">Seconds (SS)</label>
+                                <input type="number" id="end-seconds" min="0" max="59" value="20" placeholder="SS" aria-label="End seconds">
+                            </div>
+                            <div class="ampm-field">
+                                <label for="end-ampm">AM/PM</label>
+                                <select id="end-ampm" aria-label="End time AM/PM">
+                                    <option value="AM" selected>AM</option>
+                                    <option value="PM">PM</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Next Day Checkbox -->
+                        <div class="next-day-container" role="button" tabindex="0" aria-label="Next day calculation">
+                            <input type="checkbox" id="next-day" aria-label="Calculate for next day">
+                            <label for="next-day">
+                                <i class="fas fa-calendar-plus"></i> Next Day (Overnight)
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Buttons -->
+                <div class="buttons">
+                    <button id="calculate-btn" class="btn calculate" aria-label="Calculate time difference">
+                        <i class="fas fa-calculator"></i> Calculate Time
+                    </button>
+                    <button id="reset-btn" class="btn reset" aria-label="Reset all fields">
+                        <i class="fas fa-redo"></i> Reset
+                    </button>
+                </div>
+
+                <!-- Result Display -->
+                <div class="result-container">
+                    <h3><i class="fas fa-hourglass-half"></i> Time Difference</h3>
+                    <div id="result" class="result" aria-live="polite">
+                        <div class="result-placeholder">
+                            <p>Enter your times and click "Calculate Time"</p>
+                            <div class="example">
+                                <p><strong>Example:</strong> Start: 09:20:15 AM, End: 05:10:20 AM (next day)</p>
+                                <p>Result: 19 hours 50 minutes 5 seconds</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="error-message" class="error-message" role="alert"></div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Time Calculator &copy; <span id="current-year">2023</span> | Built with HTML, CSS & JavaScript</p>
+        </footer>
+    </div>
+
+    <script>
+        // DOM Elements
+        const startHours = document.getElementById('start-hours');
+        const startMinutes = document.getElementById('start-minutes');
+        const startSeconds = document.getElementById('start-seconds');
+        const startAmPm = document.getElementById('start-ampm');
+
+        const endHours = document.getElementById('end-hours');
+        const endMinutes = document.getElementById('end-minutes');
+        const endSeconds = document.getElementById('end-seconds');
+        const endAmPm = document.getElementById('end-ampm');
+        const nextDayCheckbox = document.getElementById('next-day');
+
+        const calculateBtn = document.getElementById('calculate-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const resultDiv = document.getElementById('result');
+        const errorMessage = document.getElementById('error-message');
+        const currentYear = document.getElementById('current-year');
+        const nextDayContainer = document.querySelector('.next-day-container');
+
+        // Set current year in footer
+        currentYear.textContent = new Date().getFullYear();
+
+        // Mobile detection
+        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+        
+        // Adjust UI for mobile
+        function adjustForMobile() {
+            if (isMobile) {
+                // Add touch-friendly styles
+                document.body.style.cursor = 'pointer';
+                
+                // Increase touch targets on mobile
+                const inputs = document.querySelectorAll('input, select, button');
+                inputs.forEach(input => {
+                    input.style.minHeight = '44px'; // Apple's recommended minimum touch target
+                });
+            }
+        }
+
+        // Convert 12-hour format to 24-hour format
+        function convertTo24Hour(hours, minutes, seconds, ampm) {
+            let hour24 = parseInt(hours);
+            
+            if (ampm === 'AM' && hour24 === 12) {
+                hour24 = 0; // 12 AM = 0 hours
+            } else if (ampm === 'PM' && hour24 !== 12) {
+                hour24 += 12; // PM hours (except 12 PM)
+            }
+            
+            return {
+                hours: hour24,
+                minutes: parseInt(minutes),
+                seconds: parseInt(seconds)
+            };
+        }
+
+        // Validate time inputs
+        function validateTimeInputs() {
+            // Check if all fields are filled
+            const inputs = [
+                startHours, startMinutes, startSeconds,
+                endHours, endMinutes, endSeconds
+            ];
+            
+            for (let input of inputs) {
+                if (!input.value.trim()) {
+                    return { valid: false, message: "All time fields are required." };
+                }
+                
+                const value = parseInt(input.value);
+                
+                if (isNaN(value)) {
+                    return { valid: false, message: "Please enter valid numbers in all time fields." };
+                }
+            }
+            
+            // Validate hour ranges (1-12)
+            const startHour = parseInt(startHours.value);
+            const endHour = parseInt(endHours.value);
+            
+            if (startHour < 1 || startHour > 12) {
+                return { valid: false, message: "Start hour must be between 1 and 12." };
+            }
+            
+            if (endHour < 1 || endHour > 12) {
+                return { valid: false, message: "End hour must be between 1 and 12." };
+            }
+            
+            // Validate minute ranges (0-59)
+            const startMinute = parseInt(startMinutes.value);
+            const endMinute = parseInt(endMinutes.value);
+            
+            if (startMinute < 0 || startMinute > 59) {
+                return { valid: false, message: "Start minutes must be between 0 and 59." };
+            }
+            
+            if (endMinute < 0 || endMinute > 59) {
+                return { valid: false, message: "End minutes must be between 0 and 59." };
+            }
+            
+            // Validate second ranges (0-59)
+            const startSecond = parseInt(startSeconds.value);
+            const endSecond = parseInt(endSeconds.value);
+            
+            if (startSecond < 0 || startSecond > 59) {
+                return { valid: false, message: "Start seconds must be between 0 and 59." };
+            }
+            
+            if (endSecond < 0 || endSecond > 59) {
+                return { valid: false, message: "End seconds must be between 0 and 59." };
+            }
+            
+            return { valid: true, message: "" };
+        }
+
+        // Calculate time difference
+        function calculateTimeDifference() {
+            // Hide any previous error message
+            errorMessage.style.display = 'none';
+            
+            // Validate inputs
+            const validation = validateTimeInputs();
+            if (!validation.valid) {
+                showError(validation.message);
+                return;
+            }
+            
+            // Convert to 24-hour format
+            const startTime24 = convertTo24Hour(
+                startHours.value, 
+                startMinutes.value, 
+                startSeconds.value, 
+                startAmPm.value
+            );
+            
+            const endTime24 = convertTo24Hour(
+                endHours.value, 
+                endMinutes.value, 
+                endSeconds.value, 
+                endAmPm.value
+            );
+            
+            // Calculate total seconds for start and end times
+            let startTotalSeconds = 
+                startTime24.hours * 3600 + 
+                startTime24.minutes * 60 + 
+                startTime24.seconds;
+            
+            let endTotalSeconds = 
+                endTime24.hours * 3600 + 
+                endTime24.minutes * 60 + 
+                endTime24.seconds;
+            
+            // Add 24 hours if end time is next day
+            if (nextDayCheckbox.checked) {
+                endTotalSeconds += 24 * 3600;
+            }
+            
+            // Calculate difference
+            let diffSeconds = endTotalSeconds - startTotalSeconds;
+            
+            // Handle case where end time is earlier than start time on the same day
+            if (diffSeconds < 0 && !nextDayCheckbox.checked) {
+                // Assume end time is next day
+                diffSeconds += 24 * 3600;
+            }
+            
+            // Calculate hours, minutes, seconds
+            const hours = Math.floor(diffSeconds / 3600);
+            const minutes = Math.floor((diffSeconds % 3600) / 60);
+            const seconds = diffSeconds % 60;
+            
+            // Display result
+            displayResult(hours, minutes, seconds);
+            
+            // Provide haptic feedback on mobile if available
+            if (isMobile && navigator.vibrate) {
+                navigator.vibrate(50);
+            }
+        }
+
+        // Display result in the UI
+        function displayResult(hours, minutes, seconds) {
+            const isNegative = hours < 0 || minutes < 0 || seconds < 0;
+            const colorClass = isNegative ? 'var(--danger)' : 'var(--secondary)';
+            
+            resultDiv.innerHTML = `
+                <div class="result-display">
+                    <h4>${isNegative ? '⚠️ ' : ''}Total Time Difference</h4>
+                    <div class="time-breakdown">
+                        <div class="time-unit">
+                            <div class="time-value" style="color: ${colorClass}">${hours}</div>
+                            <div class="time-label">Hours</div>
+                        </div>
+                        <div class="time-unit">
+                            <div class="time-value" style="color: ${colorClass}">${minutes}</div>
+                            <div class="time-label">Minutes</div>
+                        </div>
+                        <div class="time-unit">
+                            <div class="time-value" style="color: ${colorClass}">${seconds}</div>
+                            <div class="time-label">Seconds</div>
+                        </div>
+                    </div>
+                    <p style="margin-top: 25px; font-size: clamp(1rem, 2.5vw, 1.1rem); color: ${colorClass};">
+                        ${isNegative ? '⚠️ ' : ''}${hours} hours ${minutes} minutes ${seconds} seconds
+                    </p>
+                </div>
+            `;
+            
+            // Announce result for screen readers
+            announceToScreenReader(`Result: ${hours} hours, ${minutes} minutes, ${seconds} seconds`);
+        }
+
+        // Announce to screen reader
+        function announceToScreenReader(message) {
+            const announcement = document.createElement('div');
+            announcement.setAttribute('aria-live', 'polite');
+            announcement.setAttribute('aria-atomic', 'true');
+            announcement.classList.add('sr-only');
+            announcement.textContent = message;
+            document.body.appendChild(announcement);
+            
+            setTimeout(() => {
+                document.body.removeChild(announcement);
+            }, 1000);
+        }
+
+        // Show error message
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            
+            // Clear result display
+            resultDiv.innerHTML = `
+                <div class="result-placeholder">
+                    <p>Error: ${message}</p>
+                    <p>Please correct the inputs and try again.</p>
+                </div>
+            `;
+            
+            // Announce error for screen readers
+            announceToScreenReader(`Error: ${message}`);
+        }
+
+        // Reset form
+        function resetForm() {
+            // Reset time inputs to example values
+            startHours.value = '9';
+            startMinutes.value = '20';
+            startSeconds.value = '15';
+            startAmPm.value = 'AM';
+            
+            endHours.value = '5';
+            endMinutes.value = '10';
+            endSeconds.value = '20';
+            endAmPm.value = 'AM';
+            
+            nextDayCheckbox.checked = true; // Example uses next day
+            
+            // Reset result display
+            resultDiv.innerHTML = `
+                <div class="result-placeholder">
+                    <p>Enter your times and click "Calculate Time"</p>
+                    <div class="example">
+                        <p><strong>Example:</strong> Start: 09:20:15 AM, End: 05:10:20 AM (next day)</p>
+                        <p>Result: 19 hours 50 minutes 5 seconds</p>
+                    </div>
+                </div>
+            `;
+            
+            // Hide error message
+            errorMessage.style.display = 'none';
+            
+            // Announce reset for screen readers
+            announceToScreenReader('Form reset to default values');
+        }
+
+        // Auto-format time inputs
+        function autoFormatTimeInput(input) {
+            let value = input.value;
+            
+            // Remove non-numeric characters
+            value = value.replace(/[^0-9]/g, '');
+            
+            // Ensure value is within bounds
+            const min = parseInt(input.min);
+            const max = parseInt(input.max);
+            
+            if (value !== '') {
+                let numValue = parseInt(value);
+                
+                if (numValue < min) numValue = min;
+                if (numValue > max) numValue = max;
+                
+                // Format with leading zero if single digit
+                input.value = numValue < 10 && numValue > 0 ? '0' + numValue : numValue.toString();
+            }
+        }
+
+        // Event Listeners
+        calculateBtn.addEventListener('click', calculateTimeDifference);
+        calculateBtn.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            this.classList.add('active');
+        });
+        calculateBtn.addEventListener('touchend', function(e) {
+            e.preventDefault();
+            this.classList.remove('active');
+            calculateTimeDifference();
+        });
+
+        resetBtn.addEventListener('click', resetForm);
+        resetBtn.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            this.classList.add('active');
+        });
+        resetBtn.addEventListener('touchend', function(e) {
+            e.preventDefault();
+            this.classList.remove('active');
+            resetForm();
+        });
+
+        // Next day container click handler
+        nextDayContainer.addEventListener('click', function() {
+            nextDayCheckbox.checked = !nextDayCheckbox.checked;
+            this.classList.toggle('active', nextDayCheckbox.checked);
+        });
+
+        nextDayContainer.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                nextDayCheckbox.checked = !nextDayCheckbox.checked;
+                this.classList.toggle('active', nextDayCheckbox.checked);
+            }
+        });
+
+        // Input validation and formatting
+        const timeInputs = document.querySelectorAll('.time-field input');
+        timeInputs.forEach(input => {
+            input.addEventListener('input', function() {
+                autoFormatTimeInput(this);
+            });
+            
+            input.addEventListener('blur', function() {
+                autoFormatTimeInput(this);
+            });
+            
+            // Prevent zoom on mobile when focusing
+            if (isMobile) {
+                input.addEventListener('focus', function() {
+                    this.style.fontSize = '16px'; // Prevents iOS zoom
+                });
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Ctrl/Cmd + Enter to calculate
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                calculateTimeDifference();
+            }
+            
+            // Escape to reset
+            if (e.key === 'Escape') {
+                resetForm();
+            }
+        });
+
+        // Initialize with example values
+        resetForm();
+        adjustForMobile();
+
+        // Handle window resize for responsive adjustments
+        let resizeTimer;
+        window.addEventListener('resize', function() {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(function() {
+                adjustForMobile();
+            }, 250);
+        });
+
+        // Prevent form submission on Enter in inputs
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
+                e.preventDefault();
+                // Move to next input or calculate
+                const inputs = Array.from(document.querySelectorAll('input, select'));
+                const currentIndex = inputs.indexOf(e.target);
+                if (currentIndex < inputs.length - 1) {
+                    inputs[currentIndex + 1].focus();
+                } else {
+                    calculateTimeDifference();
+                }
+            }
+        });
+
+        // Add CSS for screen reader only class
+        const style = document.createElement('style');
+        style.textContent = '.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }';
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
